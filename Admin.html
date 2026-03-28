@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1% Club — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #0a0a0a; --white: #ffffff; --gold: #b8860b;
+      --gold-light: #fdf6dc; --gold-border: #e8c84a;
+      --gray-50: #f9f9f7; --gray-100: #f0efeb; --gray-200: #e2e0d8;
+      --gray-400: #9e9c93; --gray-600: #5c5a53;
+      --success-bg: #eaf3de; --success-txt: #3b6d11;
+      --fail-bg: #fcebeb; --fail-txt: #a32d2d;
+      --radius-md: 14px; --font-display: 'DM Serif Display', serif; --font-body: 'DM Sans', sans-serif;
+    }
+    body { font-family: var(--font-body); background: var(--gray-50); color: var(--black); min-height: 100vh; }
+    .header { background: var(--white); border-bottom: 1px solid var(--gray-200); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .header-logo { font-family: var(--font-display); font-size: 22px; }
+    .header-logo span { color: var(--gold); }
+    .admin-badge { background: var(--gold-light); border: 1px solid var(--gold-border); color: var(--gold); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .container { max-width: 700px; margin: 0 auto; padding: 32px 24px; }
+    h2 { font-family: var(--font-display); font-size: 28px; margin-bottom: 24px; }
+    .card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; letter-spacing: 0.3px; }
+    input, textarea, select {
+      width: 100%; padding: 12px 14px; font-family: var(--font-body); font-size: 15px;
+      border: 1.5px solid var(--gray-200); border-radius: var(--radius-md); background: var(--gray-50);
+      color: var(--black); outline: none; margin-bottom: 16px; transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--black); }
+    textarea { min-height: 80px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 24px; border-radius: var(--radius-md); font-family: var(--font-body); font-size: 15px; font-weight: 500; cursor: pointer; border: none; width: 100%; }
+    .btn-primary { background: var(--black); color: var(--white); }
+    .btn-primary:hover { background: #2c2b27; }
+    .alert { padding: 12px 16px; border-radius: var(--radius-md); font-size: 14px; margin-bottom: 16px; display: none; }
+    .alert-success { background: var(--success-bg); color: var(--success-txt); }
+    .alert-error   { background: var(--fail-bg); color: var(--fail-txt); }
+    .q-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .q-item { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 14px 16px; }
+    .q-item-date { font-size: 11px; font-weight: 600; color: var(--gold); letter-spacing: 0.5px; margin-bottom: 6px; }
+    .q-item-text { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .q-item-opts { font-size: 12px; color: var(--gray-400); }
+    .q-item-votes { font-size: 12px; color: var(--gray-600); margin-top: 4px; }
+    .spinner { width: 24px; height: 24px; border: 2px solid var(--gray-200); border-top-color: var(--black); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 20px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #auth-gate { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center; }
+    #auth-gate input { max-width: 340px; }
+    #auth-gate .btn { max-width: 340px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">1<span>%</span> Club</div>
+  <div class="admin-badge">Admin Panel</div>
+</div>
+
+<!-- Auth Gate -->
+<div id="auth-gate">
+  <h2 style="margin-bottom:8px">Admin Access</h2>
+  <p style="color:var(--gray-400);font-size:14px;margin-bottom:24px">Sign in with your admin Google account</p>
+  <button class="btn btn-primary" id="btn-admin-login" style="max-width:340px;margin-bottom:12px">
+    Sign in with Google
+  </button>
+  <p id="auth-error" style="color:#a32d2d;font-size:13px;display:none"></p>
+</div>
+
+<!-- Admin Panel -->
+<div id="admin-panel" class="hidden">
+  <div class="container">
+    <h2>Add Question</h2>
+
+    <div class="card">
+      <div id="alert-success" class="alert alert-success">✅ Question saved successfully!</div>
+      <div id="alert-error"   class="alert alert-error">❌ Error saving. Check console.</div>
+
+      <label>Date (YYYY-MM-DD)</label>
+      <input type="date" id="q-date" />
+
+      <label>Question</label>
+      <textarea id="q-question" placeholder="You can be wildly successful but completely alone, or just okay but deeply loved. No in-between."></textarea>
+
+      <label>Category</label>
+      <select id="q-category">
+        <option>values</option><option>love</option><option>ambition</option>
+        <option>morality</option><option>power</option><option>identity</option>
+        <option>society</option><option>survival</option><option>legacy</option><option>fear</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label>Option A</label>
+          <input type="text" id="q-opt-a" placeholder="Success & solitude" />
+        </div>
+        <div>
+          <label>Option B</label>
+          <input type="text" id="q-opt-b" placeholder="Loved & ordinary" />
+        </div>
+      </div>
+
+      <label>Insight (shown after answering)</label>
+      <textarea id="q-insight" placeholder="Choosing success reveals a drive for legacy. Choosing love reveals meaning through connection." style="min-height:60px"></textarea>
+
+      <button class="btn btn-primary" id="btn-save">Save Question →</button>
+    </div>
+
+    <h2>Upcoming Questions</h2>
+    <div id="q-list" class="q-list">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import {
+  auth, db, provider,
+  signInWithPopup, onAuthStateChanged,
+  doc, setDoc, collection, query, orderBy, limit, getDocs
+} from './firebase.js';
+
+const ADMIN_EMAIL = 'tejaslohar0209@gmail.com'; // ← your email
+
+onAuthStateChanged(auth, async (user) => {
+  if (user && user.email === ADMIN_EMAIL) {
+    document.getElementById('auth-gate').classList.add('hidden');
+    document.getElementById('admin-panel').classList.remove('hidden');
+    loadQuestions();
+  } else if (user) {
+    document.getElementById('auth-error').textContent = 'Access denied. Not an admin account.';
+    document.getElementById('auth-error').style.display = 'block';
+  } else {
+    document.getElementById('auth-gate').classList.remove('hidden');
+    document.getElementById('admin-panel').classList.add('hidden');
+  }
+});
+
+document.getElementById('btn-admin-login').addEventListener('click', async () => {
+  await signInWithPopup(auth, provider);
+});
+
+// Default date to tomorrow
+const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+document.getElementById('q-date').value = tomorrow;
+
+document.getElementById('btn-save').addEventListener('click', async () => {
+  const date     = document.getElementById('q-date').value.trim();
+  const question = document.getElementById('q-question').value.trim();
+  const category = document.getElementById('q-category').value;
+  const opt_a    = document.getElementById('q-opt-a').value.trim();
+  const opt_b    = document.getElementById('q-opt-b').value.trim();
+  const insight  = document.getElementById('q-insight').value.trim();
+
+  if (!date || !question || !opt_a || !opt_b) {
+    alert('Please fill in date, question, and both options.'); return;
+  }
+
+  try {
+    document.getElementById('btn-save').textContent = 'Saving…';
+    await setDoc(doc(db, 'questions', date), {
+      date, question, category,
+      options: [opt_a, opt_b],
+      insight,
+      votes_a: 0,
+      votes_b: 0,
+      createdAt: new Date().toISOString(),
+    });
+
+    document.getElementById('alert-success').style.display = 'block';
+    setTimeout(() => document.getElementById('alert-success').style.display = 'none', 3000);
+    document.getElementById('btn-save').textContent = 'Save Question →';
+
+    // Clear form, set next day
+    const nextDay = new Date(new Date(date).getTime() + 86400000).toISOString().split('T')[0];
+    document.getElementById('q-date').value    = nextDay;
+    document.getElementById('q-question').value = '';
+    document.getElementById('q-opt-a').value   = '';
+    document.getElementById('q-opt-b').value   = '';
+    document.getElementById('q-insight').value  = '';
+    loadQuestions();
+  } catch(e) {
+    document.getElementById('alert-error').style.display = 'block';
+    document.getElementById('btn-save').textContent = 'Save Question →';
+    console.error(e);
+  }
+});
+
+async function loadQuestions() {
+  const listEl = document.getElementById('q-list');
+  listEl.innerHTML = '<div class="spinner"></div>';
+  try {
+    const q    = query(collection(db, 'questions'), orderBy('date', 'desc'), limit(20));
+    const snap = await getDocs(q);
+    if (snap.empty) { listEl.innerHTML = '<p style="color:var(--gray-400);font-size:14px">No questions yet.</p>'; return; }
+    listEl.innerHTML = snap.docs.map(d => {
+      const data = d.data();
+      const total = (data.votes_a || 0) + (data.votes_b || 0);
+      return `
+        <div class="q-item">
+          <div class="q-item-date">${data.date}</div>
+          <div class="q-item-text">${data.question}</div>
+          <div class="q-item-opts">${data.options[0]} vs ${data.options[1]}</div>
+          <div class="q-item-votes">Votes: A=${data.votes_a||0} B=${data.votes_b||0} (Total: ${total})</div>
+        </div>`;
+    }).join('');
+  } catch(e) {
+    listEl.innerHTML = '<p style="color:#a32d2d;font-size:14px">Error loading questions.</p>';
+  }
+}
+</script>
+</body>
+</html>
